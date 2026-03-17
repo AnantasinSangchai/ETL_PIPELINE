@@ -26,9 +26,6 @@ x-airflow-common:
     API_BASE_URL: ${API_BASE_URL}
     API_KEY: ${API_KEY}
     API_ENDPOINT: ${API_ENDPOINT}
-    GCP_PROJECT_ID: -
-    BQ_DATASET_RAW: raw_api
-    BQ_DATASET_CLEAN: clean_api
   volumes:
     - ./dags:/opt/airflow/dags
     - ./extractors:/opt/airflow/extractors
