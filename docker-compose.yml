@@ -3,24 +3,29 @@ version: '3.8'
 x-airflow-common:
   &airflow-common
   image: apache/airflow:2.8.1
+  env_file:
+    - .env
   environment:
     AIRFLOW__SMTP__SMTP_HOST: smtp.gmail.com
     AIRFLOW__SMTP__SMTP_STARTTLS: 'true'
     AIRFLOW__SMTP__SMTP_SSL: 'false'
-    AIRFLOW__SMTP__SMTP_USER: anantas#####@gmail.com
-    AIRFLOW__SMTP__SMTP_PASSWORD: xoxv##########
+    AIRFLOW__SMTP__SMTP_USER: ${SMTP_USER}
+    AIRFLOW__SMTP__SMTP_PASSWORD: ${SMTP_PASSWORD}
     AIRFLOW__SMTP__SMTP_PORT: '587'
-    AIRFLOW__SMTP__SMTP_MAIL_FROM: anantas#####@gmail.com
+    AIRFLOW__SMTP__SMTP_MAIL_FROM: ${SMTP_USER}
     AIRFLOW__CORE__EXECUTOR: LocalExecutor
     AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres/airflow
     AIRFLOW__CORE__FERNET_KEY: ''
     AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: 'true'
     AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
     AIRFLOW__API__AUTH_BACKENDS: 'airflow.api.auth.backend.basic_auth'
-    GOOGLE_APPLICATION_CREDENTIALS: /opt/airflow/config/gcp_credentials.json
-    API_BASE_URL: https://api.open-meteo.com/v1
-    API_KEY: no_key_needed
-    API_ENDPOINT: forecast
+    GOOGLE_APPLICATION_CREDENTIALS: ${GOOGLE_APPLICATION_CREDENTIALS}
+    GCP_PROJECT_ID: ${GCP_PROJECT_ID}
+    BQ_DATASET_RAW: ${BQ_DATASET_RAW}
+    BQ_DATASET_CLEAN: ${BQ_DATASET_CLEAN}
+    API_BASE_URL: ${API_BASE_URL}
+    API_KEY: ${API_KEY}
+    API_ENDPOINT: ${API_ENDPOINT}
     GCP_PROJECT_ID: -
     BQ_DATASET_RAW: raw_api
     BQ_DATASET_CLEAN: clean_api
