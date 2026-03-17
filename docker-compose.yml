@@ -7,10 +7,10 @@ x-airflow-common:
     AIRFLOW__SMTP__SMTP_HOST: smtp.gmail.com
     AIRFLOW__SMTP__SMTP_STARTTLS: 'true'
     AIRFLOW__SMTP__SMTP_SSL: 'false'
-    AIRFLOW__SMTP__SMTP_USER: anantasin.s14@gmail.com
-    AIRFLOW__SMTP__SMTP_PASSWORD: xoxvtoiuwidnzuxa
+    AIRFLOW__SMTP__SMTP_USER: anantas#####@gmail.com
+    AIRFLOW__SMTP__SMTP_PASSWORD: xoxv##########
     AIRFLOW__SMTP__SMTP_PORT: '587'
-    AIRFLOW__SMTP__SMTP_MAIL_FROM: anantasin.s14@gmail.com
+    AIRFLOW__SMTP__SMTP_MAIL_FROM: anantas#####@gmail.com
     AIRFLOW__CORE__EXECUTOR: LocalExecutor
     AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres/airflow
     AIRFLOW__CORE__FERNET_KEY: ''
@@ -21,7 +21,7 @@ x-airflow-common:
     API_BASE_URL: https://api.open-meteo.com/v1
     API_KEY: no_key_needed
     API_ENDPOINT: forecast
-    GCP_PROJECT_ID: my-project-etl-490415
+    GCP_PROJECT_ID: -
     BQ_DATASET_RAW: raw_api
     BQ_DATASET_CLEAN: clean_api
   volumes:
