@@ -4,7 +4,7 @@ from utils.alerting import send_email
 from airflow.utils.email import send_email
 
 send_email(
-    to=["your-email@gmail.com"],
+    to=["your_gmail@gmail.com"],
     subject="[ETL TEST] Alert system working!",
     html_content="<h2>Alert system is working correctly!</h2>"
 )
