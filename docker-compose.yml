@@ -1,0 +1,88 @@
+version: '3.8'
+
+x-airflow-common:
+  &airflow-common
+  image: apache/airflow:2.8.1
+  environment:
+    AIRFLOW__SMTP__SMTP_HOST: smtp.gmail.com
+    AIRFLOW__SMTP__SMTP_STARTTLS: 'true'
+    AIRFLOW__SMTP__SMTP_SSL: 'false'
+    AIRFLOW__SMTP__SMTP_USER: anantasin.s14@gmail.com
+    AIRFLOW__SMTP__SMTP_PASSWORD: xoxvtoiuwidnzuxa
+    AIRFLOW__SMTP__SMTP_PORT: '587'
+    AIRFLOW__SMTP__SMTP_MAIL_FROM: anantasin.s14@gmail.com
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres/airflow
+    AIRFLOW__CORE__FERNET_KEY: ''
+    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: 'true'
+    AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
+    AIRFLOW__API__AUTH_BACKENDS: 'airflow.api.auth.backend.basic_auth'
+    GOOGLE_APPLICATION_CREDENTIALS: /opt/airflow/config/gcp_credentials.json
+    API_BASE_URL: https://api.open-meteo.com/v1
+    API_KEY: no_key_needed
+    API_ENDPOINT: forecast
+    GCP_PROJECT_ID: my-project-etl-490415
+    BQ_DATASET_RAW: raw_api
+    BQ_DATASET_CLEAN: clean_api
+  volumes:
+    - ./dags:/opt/airflow/dags
+    - ./extractors:/opt/airflow/extractors
+    - ./transformers:/opt/airflow/transformers
+    - ./loaders:/opt/airflow/loaders
+    - ./config:/opt/airflow/config
+    - ./logs:/opt/airflow/logs
+    - ./utils:/opt/airflow/utils
+  depends_on:
+    postgres:
+      condition: service_healthy
+
+services:
+  postgres:
+    image: postgres:13
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow
+      POSTGRES_DB: airflow
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "airflow"]
+      interval: 5s
+      retries: 5
+
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_INSTALL_PLUGINS: grafana-bigquery-datasource
+    volumes:
+      - grafana_storage:/var/lib/grafana
+      - ./config/gcp_credentials.json:/etc/grafana/gcp_credentials.json
+    depends_on:
+      - postgres
+
+  airflow-init:
+    <<: *airflow-common
+    command: bash -c "pip install httpx pandas google-cloud-bigquery loguru && airflow db init && airflow users create --username admin --password admin --firstname Admin --lastname User --role Admin --email admin@example.com"
+
+  airflow-webserver:
+    <<: *airflow-common
+    command: webserver
+    ports:
+      - "8080:8080"
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
+
+  airflow-scheduler:
+    <<: *airflow-common
+    command: >
+      bash -c "pip install httpx pandas google-cloud-bigquery loguru &&
+               airflow scheduler"
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
+
+volumes:
+  grafana_storage:
